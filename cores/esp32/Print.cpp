@@ -28,6 +28,11 @@
 #include "Arduino.h"
 
 #include "Print.h"
+
+// WebConsole integration - forward declare to avoid circular includes
+#ifdef WEB_CONSOLE_ENABLED
+extern void webConsoleSendBytes(const uint8_t* data, size_t len);
+#endif
 extern "C" {
     #include "time.h"
 }
@@ -37,10 +42,18 @@ extern "C" {
 /* default implementation: may be overridden */
 size_t Print::write(const uint8_t *buffer, size_t size)
 {
+#ifdef WEB_CONSOLE_ENABLED
+    const uint8_t *start = buffer;
+    size_t origSize = size;
+#endif
     size_t n = 0;
     while(size--) {
         n += write(*buffer++);
     }
+#ifdef WEB_CONSOLE_ENABLED
+    // Also send to WebConsole
+    webConsoleSendBytes(start, origSize);
+#endif
     return n;
 }
 

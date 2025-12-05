@@ -3,6 +3,11 @@
 #include <string.h>
 #include <inttypes.h>
 
+// WebConsole integration - forward declaration
+#ifdef WEB_CONSOLE_ENABLED
+extern void webConsoleSendBytes(const uint8_t* data, size_t len);
+#endif
+
 #include "pins_arduino.h"
 #include "io_pin_remap.h"
 #include "HardwareSerial.h"
@@ -511,6 +516,12 @@ int HardwareSerial::read(void)
 {
     uint8_t c = 0;
     if (uartReadBytes(_uart, &c, 1, 0) == 1) {
+#ifdef WEB_CONSOLE_ENABLED
+        // Capture modem RX (Serial2) for web console
+        if (_uart_nr == 2) {
+            webConsoleSendBytes(&c, 1);
+        }
+#endif
         return c;
     } else {
         return -1;
@@ -523,13 +534,27 @@ int HardwareSerial::read(void)
 // the buffer is NOT null terminated.
 size_t HardwareSerial::read(uint8_t *buffer, size_t size)
 {
-    return uartReadBytes(_uart, buffer, size, 0);
+    size_t ret = uartReadBytes(_uart, buffer, size, 0);
+#ifdef WEB_CONSOLE_ENABLED
+    // Capture modem RX (Serial2) for web console
+    if (_uart_nr == 2 && ret > 0) {
+        webConsoleSendBytes(buffer, ret);
+    }
+#endif
+    return ret;
 }
 
 // Overrides Stream::readBytes() to be faster using IDF
 size_t HardwareSerial::readBytes(uint8_t *buffer, size_t length)
 {
-    return uartReadBytes(_uart, buffer, length, (uint32_t)getTimeout());
+    size_t ret = uartReadBytes(_uart, buffer, length, (uint32_t)getTimeout());
+#ifdef WEB_CONSOLE_ENABLED
+    // Capture modem RX (Serial2) for web console
+    if (_uart_nr == 2 && ret > 0) {
+        webConsoleSendBytes(buffer, ret);
+    }
+#endif
+    return ret;
 }
 
 void HardwareSerial::flush(void)
@@ -545,12 +570,18 @@ void HardwareSerial::flush(bool txOnly)
 size_t HardwareSerial::write(uint8_t c)
 {
     uartWrite(_uart, c);
+#ifdef WEB_CONSOLE_ENABLED
+    webConsoleSendBytes(&c, 1);
+#endif
     return 1;
 }
 
 size_t HardwareSerial::write(const uint8_t *buffer, size_t size)
 {
     uartWriteBuf(_uart, buffer, size);
+#ifdef WEB_CONSOLE_ENABLED
+    webConsoleSendBytes(buffer, size);
+#endif
     return size;
 }
 uint32_t  HardwareSerial::baudRate()

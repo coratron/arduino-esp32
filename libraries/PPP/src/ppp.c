@@ -1,5 +1,5 @@
 #include "sdkconfig.h"
-#if CONFIG_LWIP_PPP_SUPPORT && defined __has_include && __has_include("esp_modem_api.h")
+#if CONFIG_LWIP_PPP_SUPPORT
 #include "esp_modem_api.h"
 
 esp_err_t _esp_modem_at(esp_modem_dce_t *dce_wrap, const char *at, char *p_out, int timeout) {
@@ -18,8 +18,8 @@ esp_err_t _esp_modem_at_raw(esp_modem_dce_t *dce_wrap, const char *cmd, char *p_
   return esp_modem_at_raw(dce_wrap, cmd, p_out, pass, fail, timeout);
 }
 
-esp_err_t _esp_modem_set_operator(esp_modem_dce_t *dce_wrap, int mode, int format, const char *oper) {
-  return esp_modem_set_operator(dce_wrap, mode, format, oper);
+esp_err_t _esp_modem_set_operator(esp_modem_dce_t *dce_wrap, int mode, int format, const char *oper, int timeout) {
+  return esp_modem_set_operator(dce_wrap, mode, format, oper, timeout);
 }
 
 esp_err_t _esp_modem_set_network_bands(esp_modem_dce_t *dce_wrap, const char *mode, const int *bands, int size) {

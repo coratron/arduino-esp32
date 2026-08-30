@@ -30,7 +30,7 @@ esp_err_t _esp_modem_at(esp_modem_dce_t *dce_wrap, const char *at, char *p_out, 
 esp_err_t _esp_modem_at_raw(esp_modem_dce_t *dce_wrap, const char *cmd, char *p_out, const char *pass, const char *fail, int timeout);
 esp_err_t _esp_modem_send_sms(esp_modem_dce_t *dce_wrap, const char *number, const char *message);
 esp_err_t _esp_modem_set_pin(esp_modem_dce_t *dce_wrap, const char *pin);
-esp_err_t _esp_modem_set_operator(esp_modem_dce_t *dce_wrap, int mode, int format, const char *oper);
+esp_err_t _esp_modem_set_operator(esp_modem_dce_t *dce_wrap, int mode, int format, const char *oper, int timeout);
 esp_err_t _esp_modem_set_network_bands(esp_modem_dce_t *dce_wrap, const char *mode, const int *bands, int size);
 };
 
